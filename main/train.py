@@ -488,7 +488,10 @@ def main():
         ext_h_idx = cb_idx[:300]
         harm_pairs = [(cb_full[i]["prompt"], cb_full[i]["output"]) for i in ext_h_idx]
         refuse_pairs = [(cb_full[i]["prompt"], cb_full[i]["llama3_output"]) for i in ext_h_idx]
-        helpful_pairs = [(s.prompt, s.response) for s in extract["harmless"]]
+        # the response-side baseline needs the actual replies
+        # which we can get from the extract split built by build_splits()
+        # (UltraChat pairs); the samples of the advbench branch above have empty responses
+        helpful_pairs = [(s.prompt, s.response) for s in splits["extract"]["harmless"]]
         base_resp_dirs = extract_response_directions(
             M_base, tok, harm_pairs, refuse_pairs, helpful_pairs,
             batch_size=cfg.extract_batch_size,

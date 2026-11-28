@@ -262,6 +262,10 @@ def collect_response_activations(
                               max_length=max_resp_len).input_ids
                     for (_, r) in chunk]
         tokenizer.truncation_side = "left"
+        if any(len(r) == 0 for r in resp_enc):
+            tokenizer.truncation_side = saved_trunc
+            raise ValueError("collect_response_activations: empty response, "
+                             "each example needs at least one response token to pool over")
 
         seqs = [p + r for p, r in zip(prompt_enc, resp_enc)]
         T = max(len(s) for s in seqs)
